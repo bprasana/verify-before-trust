@@ -29,6 +29,10 @@ jobs:
           unzip -o verify-before-trust-site.zip -d _site
           find _site -name "__MACOSX" -type d -prune -exec rm -rf {} +
           find _site -name ".DS_Store" -type f -delete
+          echo "Site .gitignore (if any):"
+          cat _site/.gitignore 2>/dev/null || true
+          rm -f _site/.gitignore
+          chmod -R a+rX _site
           if [ ! -f _site/index.html ]; then
             for d in _site/*/; do
               if [ -f "$d/index.html" ]; then
@@ -45,6 +49,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: "_site"
+          include-hidden-files: true
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
